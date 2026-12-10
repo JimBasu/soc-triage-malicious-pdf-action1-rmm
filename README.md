@@ -42,9 +42,18 @@ Initial triage began on MalwareBazaar by reviewing surface indicators before exa
 * **Community Threat Intelligence:** Reporter comments (`TomU`) linked the PDF to a multi-stage chain hosted on Vercel (`adobe_updaters.zip` → `adobe_updaters.hta` → `wafaction1.msi`) alongside a decoy `payment_receipt.pdf`.
 * **Mixed Initial Verdicts:** Several automated scanners listed on MalwareBazaar marked the file `Clean` or `Benign` (DocGuard, Inlyse Malware.AI), reinforcing why signature checks alone cannot clear suspicious email attachments.
 
-![MalwareBazaar Sample Metadata](images/01-malwarebazaar-metadata.png)
-![MalwareBazaar Tags and Reporter Comment](images/02-malwarebazaar-tags-comment.png)
-![MalwareBazaar Malspam Delivery Diagram](images/03-malwarebazaar-delivery.png)
+<img width="940" height="565" alt="image" src="https://github.com/user-attachments/assets/09a2046d-d382-4511-9284-6660949c136c" />
+
+*Figure 1: MalwareBazaar results filtered by `file_type:pdf`, showing the selected `Action1RMM` sample.*
+
+<img width="940" height="393" alt="image" src="https://github.com/user-attachments/assets/7a93a0a4-8a0b-43b5-818e-55b0fa0b593a" />
+
+*Figure 2: Cryptographic hashes, filename (`Transaction_receipt.pdf`), and file size metadata.*
+
+<img width="940" height="434" alt="image" src="https://github.com/user-attachments/assets/c19320ca-2341-4189-ad79-e820f723afdf" />
+
+*Figure 3: Sample tags and reporter comment linking staged Vercel URLs and downstream hashes.*
+
 
 ### Working Hypothesis
 > *This sample is a malspam phishing lure masquerading as a transaction receipt. Rather than exploiting the PDF viewer directly, it uses an embedded link and fake software update pretext to coerce the recipient into downloading a staged `.zip`/`.hta` payload from Vercel, ultimately installing Action1 RMM for persistent unauthorized remote access.*
@@ -55,7 +64,8 @@ Initial triage began on MalwareBazaar by reviewing surface indicators before exa
 
 Searching the PDF's SHA-256 on ANY.RUN returned five public detonations—all flagged **Malicious activity**. Three runs only captured partial PDF opening (`phish-ml-pdf`, `arch-scr`), while the **19 October 2026 (17:01 UTC)** run captured the full kill chain (`phish-ml-pdf`, `arch-scr`, `rat`, `rmm-tool`, `action1`, `evasion`) and was selected for deep review.
 
-![ANY.RUN Public Submissions Filter](images/04-anyrun-submissions.png)
+<img width="940" height="261" alt="image" src="https://github.com/user-attachments/assets/499b9c5f-e5b5-4c07-ab0f-b8a7b0c10766" />
+
 
 ### Execution Chain Breakdown
 
@@ -65,8 +75,10 @@ Searching the PDF's SHA-256 on ANY.RUN returned five public detonations—all fl
 4. **Persistent RMM Service (`PID 9200`):** `action1_agent.exe` is installed and launched as a persistent Windows service (`SER` / `PE`), followed by `WmiPrvSE.exe` (`PID 4592`, `9360`) performing system inventory queries.
 5. **Post-Install PowerShell & User Discovery:** Expanding `action1_agent.exe` reveals three hidden PowerShell processes (`PID 9328`, `9696`, `8320`) launched with `-NoLogo -NonInteractive -NoProfile -ExecutionPolicy Bypass`—triggering ANY.RUN's `[8320] powershell.exe ACTION1 has been detected` alert—alongside `action1_agent.exe loggedonuser` to enumerate the active user session.
 
-![ANY.RUN Process Tree Overview](images/05-anyrun-process-tree-overview.png)
-![ANY.RUN Action1 Agent Spawning PowerShell](images/06-anyrun-action1-powershell.png)
+<img width="940" height="449" alt="image" src="https://github.com/user-attachments/assets/e9496ae1-d0d6-48d7-a38c-b86cc7cb6d8c" />
+
+<img width="925" height="713" alt="image" src="https://github.com/user-attachments/assets/4e45f61c-1a05-4f73-9384-2ea06a57588a" />
+
 
 ### Dissecting `adobe_updaters.hta` (Observed in Sandbox Capture)
 
@@ -79,7 +91,8 @@ Reviewing the plaintext script captured during detonation revealed deliberate de
 * **String Obfuscation & LOLBin Download:** Concatenates strings (`"waf" + "action1.msi"`, `"curl" + ".exe"`) to bypass naive keyword checks, then invokes `C:\Windows\System32\curl.exe --silent --location --fail` to drop the MSI into `%TEMP%`.
 * **Silent Execution & Cleanup:** Invokes `C:\Windows\System32\msiexec.exe` with `/package <pkgFile> /quiet /norestart` in a hidden window (`0`), then closes the HTA frame via `endFrame()`.
 
-![Captured adobe_updaters.hta Source Code](images/07-anyrun-hta-script.png)
+<img width="931" height="676" alt="image" src="https://github.com/user-attachments/assets/82f25e95-e2b0-4056-a65f-534bac373bc1" />
+
 
 ### Legitimate Windows Binaries vs. Malicious Payload
 A core Tier 1 skill is separating abused OS utilities from dropped third-party tools:
@@ -96,8 +109,11 @@ Inspecting the **Network Threats** and **DNS Requests** tabs confirmed how the c
 1. **Staging Infrastructure (`5595 ms` – `7128 ms`):** Intrusion detection signatures (`ET INFO`) flagged DNS queries and HTTP traffic from `svchost.exe` and `msedge.exe` to `vercel[.]app` (*"Actor Abused Cloud Hosting Service"*), resolving to `64.29.17[.]3` and `216.198.79[.]3`.
 2. **RMM C2 Callback (`30268 ms` – `30321 ms`):** Immediately after installation, `action1_agent.exe` (`PID 9200`) resolved `server.na-2.action1[.]com` to `54.244.151[.]59` and `52.41.75[.]35` and established an encrypted TLS connection (flagged via `ET INFO Observed RMM Domain in TLS SNI (*.action1.com)`).
 
-![ANY.RUN Network Threats](images/08-anyrun-network-threats.png)
-![ANY.RUN DNS Request to Action1 Callback Server](images/09-anyrun-dns-action1.png)
+<img width="940" height="172" alt="image" src="https://github.com/user-attachments/assets/8e644052-b87e-4e0e-b107-03ecadbe1b37" />
+
+<img width="940" height="249" alt="image" src="https://github.com/user-attachments/assets/a4c1c94e-b351-46c6-8b92-d826cfb93694" />
+<img width="940" height="281" alt="image" src="https://github.com/user-attachments/assets/95c4be76-8075-4a8d-9cac-9624eae9bf5f" />
+
 
 > **Operational Blocking Nuance:** All five network alerts were classified as low-severity `Misc activity` / `Not Suspicious Traffic` because both Vercel and Action1 are legitimate services. In production, defenders should block **only the specific attacker subdomain** (`user-iota-lake[.]vercel[.]app`)—never the entire `vercel[.]app` root domain or its shared CDN IPs—and block `*.action1[.]com` only if Action1 is not an authorized IT tool in the environment.
 
@@ -113,9 +129,11 @@ Querying the SHA-256 hash on VirusTotal provided global context and highlighted 
 * **Email Delivery Artifact (`Relations` Tab):** The `Execution Parents` section linked the PDF directly to a flagged Outlook email (`27/62`) titled `FW__SUSPECTED SPAM_ Transaction Confi...`, providing a concrete subject-line pattern for email hunting. Routine Adobe telemetry domains (`acroipm2.adobe.com`, `assets.adobedtm.com`), Google DNS (`8.8.8.8`), and PDF viewer `.tmp` files were excluded as benign sandbox noise.
 * **Automated vs. Interactive Sandbox Gap (`Behavior` Tab):** All four automated sandboxes on VirusTotal (`CAPE Sandbox`, `VirusTotal Jujubox`, `DOCGuard`, `Zenbox`) reported **Detections: NOT FOUND**, **IDS Rules: NOT FOUND**, and **Sigma Rules: NOT FOUND** (tagged `idle`). Because automated sandboxes do not click visual phishing overlays, they completely missed the Vercel download and Action1 installation.
 
-![VirusTotal Detection Score and Code Insights](images/10-virustotal-detection-insights.png)
-![VirusTotal Relations Execution Parent Email](images/11-virustotal-relations-parent.png)
-![VirusTotal Automated Sandbox Behavior Gap](images/12-virustotal-behavior-gap.png)
+<img width="940" height="172" alt="image" src="https://github.com/user-attachments/assets/f5ddce4d-a8fe-4d92-bbe8-c3cb79ab1244" />
+<img width="940" height="685" alt="image" src="https://github.com/user-attachments/assets/09a8c0dc-6194-4b1e-8fd9-0ce93637df00" />
+
+<img width="940" height="332" alt="image" src="https://github.com/user-attachments/assets/7184e035-d015-44f4-98f8-24a4b5cb6b5a" />
+
 
 ---
 
