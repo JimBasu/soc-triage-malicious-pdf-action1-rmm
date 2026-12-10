@@ -66,7 +66,7 @@ Searching the PDF's SHA-256 on ANY.RUN returned five public detonations—all fl
 
 <img width="940" height="261" alt="image" src="https://github.com/user-attachments/assets/499b9c5f-e5b5-4c07-ab0f-b8a7b0c10766" />
 
-
+*Figure 4: Public ANY.RUN submissions matching the PDF SHA-256 hash, showing five malicious detonations.*
 ### Execution Chain Breakdown
 
 1. **Lure Trigger (`PID 6012` → `PID 3212`):** `Acrobat.exe` opens `Transaction_receipt.pdf` from `%TEMP%`. Interacting with the lure spawns `msedge.exe` with `--single-argument hxxps://user-iota-lake[.]vercel[.]app/adobe_updaters.zip`. Standard Chromium child threads (`crashpad-handler`, `gpu-process`, `NetworkService`, `renderer`) were identified and excluded as benign browser noise.
@@ -75,10 +75,13 @@ Searching the PDF's SHA-256 on ANY.RUN returned five public detonations—all fl
 4. **Persistent RMM Service (`PID 9200`):** `action1_agent.exe` is installed and launched as a persistent Windows service (`SER` / `PE`), followed by `WmiPrvSE.exe` (`PID 4592`, `9360`) performing system inventory queries.
 5. **Post-Install PowerShell & User Discovery:** Expanding `action1_agent.exe` reveals three hidden PowerShell processes (`PID 9328`, `9696`, `8320`) launched with `-NoLogo -NonInteractive -NoProfile -ExecutionPolicy Bypass`—triggering ANY.RUN's `[8320] powershell.exe ACTION1 has been detected` alert—alongside `action1_agent.exe loggedonuser` to enumerate the active user session.
 
-<img width="940" height="449" alt="image" src="https://github.com/user-attachments/assets/e9496ae1-d0d6-48d7-a38c-b86cc7cb6d8c" />
+<img width="925" height="713" alt="image" src="https://github.com/user-attachments/assets/f072519a-0258-4ea7-a3b0-f3b914e7e401" />
 
-<img width="925" height="713" alt="image" src="https://github.com/user-attachments/assets/4e45f61c-1a05-4f73-9384-2ea06a57588a" />
+*Figure 5: Collapsed ANY.RUN process tree showing execution from `Acrobat.exe` and `msedge.exe` through `consent.exe`, `msiexec.exe`, and `action1_agent.exe`.*
 
+<img width="931" height="676" alt="image" src="https://github.com/user-attachments/assets/162bf32a-b793-4d1d-8c35-ccfa2780c20e" />
+
+*Figure 6: Expanded `action1_agent.exe` (`PID 9200`) tree showing hidden PowerShell execution (`-ExecutionPolicy Bypass`) and `loggedonuser` discovery.*
 
 ### Dissecting `adobe_updaters.hta` (Observed in Sandbox Capture)
 
@@ -91,7 +94,7 @@ Reviewing the plaintext script captured during detonation revealed deliberate de
 * **String Obfuscation & LOLBin Download:** Concatenates strings (`"waf" + "action1.msi"`, `"curl" + ".exe"`) to bypass naive keyword checks, then invokes `C:\Windows\System32\curl.exe --silent --location --fail` to drop the MSI into `%TEMP%`.
 * **Silent Execution & Cleanup:** Invokes `C:\Windows\System32\msiexec.exe` with `/package <pkgFile> /quiet /norestart` in a hidden window (`0`), then closes the HTA frame via `endFrame()`.
 
-<img width="931" height="676" alt="image" src="https://github.com/user-attachments/assets/82f25e95-e2b0-4056-a65f-534bac373bc1" />
+
 
 
 ### Legitimate Windows Binaries vs. Malicious Payload
