@@ -88,11 +88,23 @@ Searching the PDF's SHA-256 on ANY.RUN returned five public detonations—all fl
 Reviewing the plaintext script captured during detonation revealed deliberate defense evasion and Living-off-the-Land Binary (LOLBin) abuse:
 
 * **UAC Elevation Loop:** Checks `hasAdmin()`; if unprivileged, re-launches itself via `mshta.exe` with `"runas"` and `/elevated`.
-* **Mark-of-the-Web (MotW) Removal:** Calls `removeZoneMark()` on both the HTA host file and downloaded MSI package to strip Windows security zone warnings.
+* **Window Hiding:** Uses `shrinkFrame()` to resize the HTA window to `1x1` (`window.resizeTo(1, 1)`) and move it off-screen (`window.moveTo(-32000, -32000)`) so execution stays invisible to the user.
+* **Mark-of-the-Web (MotW) Removal:** Calls `removeZoneMark()` on both the HTA host file and downloaded MSI, deleting their NTFS Alternate Data Stream via `cmd.exe /c del /f /q "<path>:Zone.Identifier"` to strip Windows security zone warnings.
 * **Sandbox Delay:** Uses `cmd.exe /c ping -n 3 127.0.0.1 >nul` (and `-n 4`) as a lightweight sleep timer to evade short automated scans.
 * **Decoy Distraction:** Opens `hxxps://user-iota-lake[.]vercel[.]app/payment_receipt.pdf` so the victim sees a plausible receipt while installation happens silently behind the scenes.
-* **String Obfuscation & LOLBin Download:** Concatenates strings (`"waf" + "action1.msi"`, `"curl" + ".exe"`) to bypass naive keyword checks, then invokes `C:\Windows\System32\curl.exe --silent --location --fail` to drop the MSI into `%TEMP%`.
+* **String Obfuscation & LOLBin Download:** Splits staging URLs and binary names with string concatenation (`.../waf` + `action1.msi`, `.../p` + `ayment_receipt.pdf`, `curl` + `.exe`, `msiexec` + `.exe`) to bypass naive keyword checks, then invokes `C:\Windows\System32\curl.exe --silent --location --fail` to drop `wafaction1.msi` into `%TEMP%`.
 * **Silent Execution & Cleanup:** Invokes `C:\Windows\System32\msiexec.exe` with `/package <pkgFile> /quiet /norestart` in a hidden window (`0`), then closes the HTA frame via `endFrame()`.
+
+<img width="928" height="476" alt="image" src="https://github.com/user-attachments/assets/a7fafd6a-29af-4a07-a0d7-4486c4fbf48b" />
+
+
+*Figure 7: Plaintext `adobe_updaters.hta` payload logic captured in ANY.RUN, showing the `hasAdmin()` UAC re-launch via `mshta.exe`, `ping` delays, decoy receipt execution, and silent `curl.exe` download of `wafaction1.msi`.*
+
+
+<img width="931" height="428" alt="image" src="https://github.com/user-attachments/assets/1079215f-117d-4216-becd-5dc35097a4db" />
+
+
+*Figure 8: Continuation of `adobe_updaters.hta` showing silent `msiexec.exe` installation (`/quiet /norestart`), off-screen window hiding (`shrinkFrame()`), and Mark-of-the-Web removal via `:Zone.Identifier` deletion.*
 
 
 
@@ -114,7 +126,10 @@ Inspecting the **Network Threats** and **DNS Requests** tabs confirmed how the c
 
 <img width="940" height="172" alt="image" src="https://github.com/user-attachments/assets/8e644052-b87e-4e0e-b107-03ecadbe1b37" />
 
+
 <img width="940" height="249" alt="image" src="https://github.com/user-attachments/assets/a4c1c94e-b351-46c6-8b92-d826cfb93694" />
+
+
 <img width="940" height="281" alt="image" src="https://github.com/user-attachments/assets/95c4be76-8075-4a8d-9cac-9624eae9bf5f" />
 
 
