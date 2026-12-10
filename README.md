@@ -124,13 +124,23 @@ Inspecting the **Network Threats** and **DNS Requests** tabs confirmed how the c
 1. **Staging Infrastructure (`5595 ms` – `7128 ms`):** Intrusion detection signatures (`ET INFO`) flagged DNS queries and HTTP traffic from `svchost.exe` and `msedge.exe` to `vercel[.]app` (*"Actor Abused Cloud Hosting Service"*), resolving to `64.29.17[.]3` and `216.198.79[.]3`.
 2. **RMM C2 Callback (`30268 ms` – `30321 ms`):** Immediately after installation, `action1_agent.exe` (`PID 9200`) resolved `server.na-2.action1[.]com` to `54.244.151[.]59` and `52.41.75[.]35` and established an encrypted TLS connection (flagged via `ET INFO Observed RMM Domain in TLS SNI (*.action1.com)`).
 
-<img width="940" height="172" alt="image" src="https://github.com/user-attachments/assets/8e644052-b87e-4e0e-b107-03ecadbe1b37" />
+
+<img width="940" height="172" alt="image" src="https://github.com/user-attachments/assets/870064a7-2102-4b1d-b8a0-2469ba48ab4f" />
 
 
-<img width="940" height="249" alt="image" src="https://github.com/user-attachments/assets/a4c1c94e-b351-46c6-8b92-d826cfb93694" />
+*Figure 9: ANY.RUN `Network Threats` tab showing five low-severity informational alerts (`ET INFO` / `ANY.RUN`) for `vercel[.]app` cloud hosting and `*.action1[.]com` RMM activity.*
 
 
-<img width="940" height="281" alt="image" src="https://github.com/user-attachments/assets/95c4be76-8075-4a8d-9cac-9624eae9bf5f" />
+<img width="940" height="249" alt="image" src="https://github.com/user-attachments/assets/1d07e824-1e26-4325-9877-681eec1734b1" />
+
+
+*Figure 10: ANY.RUN `DNS Requests` tab capturing the `vercel[.]app` lookup (`6224 ms`) resolving to shared hosting IPs `64.29.17[.]3` and `216.198.79[.]3`.*
+
+
+<img width="940" height="281" alt="image" src="https://github.com/user-attachments/assets/14880ec4-2172-4f85-9792-e2aeef1b0029" />
+
+
+*Figure 11: ANY.RUN `DNS Requests` tab capturing the post-install callback lookup (`30321 ms`) for `server.na-2.action1[.]com` resolving to `54.244.151[.]59` and `52.41.75[.]35`.*
 
 
 > **Operational Blocking Nuance:** All five network alerts were classified as low-severity `Misc activity` / `Not Suspicious Traffic` because both Vercel and Action1 are legitimate services. In production, defenders should block **only the specific attacker subdomain** (`user-iota-lake[.]vercel[.]app`)—never the entire `vercel[.]app` root domain or its shared CDN IPs—and block `*.action1[.]com` only if Action1 is not an authorized IT tool in the environment.
