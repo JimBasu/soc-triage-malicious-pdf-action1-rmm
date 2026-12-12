@@ -159,22 +159,19 @@ Querying the SHA-256 hash on VirusTotal provided global context and highlighted 
 
 <img width="940" height="172" alt="image" src="https://github.com/user-attachments/assets/f5ddce4d-a8fe-4d92-bbe8-c3cb79ab1244" />
 
-<br>
-*Figure 12: VirusTotal summary banner showing `29/62` vendor detections, display name `payload.dll`, file size (`195.56 KB`), and tags (`pdf`, `idle`, `attachment`, `autoaction`).*
+<br>*Figure 12: VirusTotal summary banner showing `29/62` vendor detections, display name `payload.dll`, file size (`195.56 KB`), and tags (`pdf`, `idle`, `attachment`, `autoaction`).*
 
 
 <img width="940" height="685" alt="image" src="https://github.com/user-attachments/assets/09a8c0dc-6194-4b1e-8fd9-0ce93637df00" />
 
 
-<br>
-*Figure 13: VirusTotal `Relations` tab showing benign sandbox telemetry (`acroipm2.adobe.com`, `assets.adobedtm.com`, `162.159.36.2`, `8.8.8.8`) excluded as noise, alongside the `Execution Parents` entry linking the PDF to the flagged Outlook email `FW__SUSPECTED SPAM_ Transaction Confi...` (`27/62`).*
+<br>*Figure 13: VirusTotal `Relations` tab showing benign sandbox telemetry (`acroipm2.adobe.com`, `assets.adobedtm.com`, `162.159.36.2`, `8.8.8.8`) excluded as noise, alongside the `Execution Parents` entry linking the PDF to the flagged Outlook email `FW__SUSPECTED SPAM_ Transaction Confi...` (`27/62`).*
 
 
 <img width="940" height="332" alt="image" src="https://github.com/user-attachments/assets/7184e035-d015-44f4-98f8-24a4b5cb6b5a" />
 
 
-<br>
-*Figure 14: VirusTotal `Behavior` tab showing all four automated sandboxes (`CAPE Sandbox`, `DOCGuard`, `VirusTotal Jujubox`, `Zenbox`) reporting `NOT FOUND` across `Detections`, `IDS Rules`, and `Sigma Rules`.*
+<br>*Figure 14: VirusTotal `Behavior` tab showing all four automated sandboxes (`CAPE Sandbox`, `DOCGuard`, `VirusTotal Jujubox`, `Zenbox`) reporting `NOT FOUND` across `Detections`, `IDS Rules`, and `Sigma Rules`.*
 
 ---
 
